@@ -1,13 +1,13 @@
 
 const butt = document.querySelector("#butt");
 const post = async () => {
-    const name = document.querySelector("#name").value
+    const firstName = document.querySelector("#firstName").value
     const lastName = document.querySelector("#lastName").value
     const password = document.querySelector("#password").value
     const email = document.querySelector("#email").value
 
     const user = {
-        name, lastName, password, email
+        firstName, lastName, password, email
     }
 
     try {

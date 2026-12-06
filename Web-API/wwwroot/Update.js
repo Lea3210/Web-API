@@ -1,7 +1,7 @@
 ﻿
 const user1 = JSON.parse(sessionStorage.getItem("user"));
 
-const name = document.querySelector("#name")
+const firstName = document.querySelector("#name")
 const lastName = document.querySelector("#lastName")
 const password = document.querySelector("#password")
 const email = document.querySelector("#email")
@@ -10,20 +10,20 @@ const email = document.querySelector("#email")
 
 email.value = user1.email;
 password.value = user1.password;
-name.value = user1.name;
+name.value = user1.firstName;
 lastName.value = user1.lastName;
 
 
 const update = async () => {
     const id= user1.id
-    const name = document.querySelector("#name").value
+    const firstName = document.querySelector("#name").value
     const lastName = document.querySelector("#lastName").value
     const password = document.querySelector("#password").value
     const email = document.querySelector("#email").value
 
     const updateUser = {
 
-        name :name || user1.name, lastName: lastName ||user1.lastName, password: password || user1.password,email: email|| user1.email
+        firstName: firstName || user1.firstName, lastName: lastName ||user1.lastName, password: password || user1.password,email: email|| user1.email
     }
 
     try {

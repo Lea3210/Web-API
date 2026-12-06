@@ -8,13 +8,13 @@ namespace Web_API.Controllers
     [ApiController]
     public class PasswordController : ControllerBase
     {
-        // ClassService service = new ClassService();
+        // UserService service = new UserService();
 
-        IClassService serv;
+        IUserService serv;
 
-        public PasswordController(IClassService classService)
+        public PasswordController(IUserService UserService)
         {
-            serv = classService;
+            serv = UserService;
         }
         // GET: api/<PasswordController>
         [HttpGet]

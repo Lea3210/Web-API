@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Servicies;
-using Entities;
+using Repositories.Models;
 using System.Text.Json;
 using Web_API;
 
@@ -12,15 +12,15 @@ namespace WebAPI.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        IClassService serv;
+        IUserService serv;
 
-        public UsersController(IClassService classService)
+        public UsersController(IUserService UserService)
         {
-            serv = classService;
+            serv = UserService;
         }
 
 
-        // ClassService serv=new ClassService();
+        // UserService serv=new UserService();
 
         // GET: api/<Users>
         [HttpGet]
@@ -31,31 +31,30 @@ namespace WebAPI.Controllers
 
         // GET api/<Users>/5
         [HttpGet("{id}")]
-        public ActionResult<User> Get(int id)
+        public async Task<ActionResult<User>> Get(int id)
         {
-            return Ok(serv.GetUserById(id));
+            return  Ok(serv.GetUserById(id));
         }
 
-        string filePath = "file.txt";
+       
 
         // POST api/<Users>
         [HttpPost]
-        public ActionResult<User> Post([FromBody] User user)
+        public async Task<ActionResult<User>> Post([FromBody] User user)
         {
-           user=serv.AddUser(user);
-            return CreatedAtAction(nameof(Get), new { id = user.id },
-            user);
+            var user_ = await serv.AddUser(user);
+            return CreatedAtAction(nameof(Get), new { id = user.Id },user_);
         }
 
 
 
         [HttpPost("login")]
-        public ActionResult<User> Login([FromBody] LoginUser loginUser)
+        public async Task<ActionResult<User>> Login([FromBody] Entities.LoginUser loginUser)
         {
   
-            User user = serv.LoginUser(loginUser);
+            User user =await serv.LoginUser(loginUser);
             if(user != null) 
-                return Ok(user);
+                return  Ok(user);
             return NotFound();
  
         }
@@ -63,7 +62,7 @@ namespace WebAPI.Controllers
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public void Put(int id, [FromBody] User user2)
+        public async Task Put(int id, [FromBody] User user2)
         {
           serv.UpdateUserById(id,user2);
         }
