@@ -1,14 +1,19 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+using NLog.Web;
 using Repositories;
 using Repositories.Models;
 using Servicies;
+using Web_API;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Logging goes through NLog, configured in nlog.config.
+builder.Logging.ClearProviders();
+builder.Host.UseNLog();
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddTransient<IUserRepository, UserRepository>();
 builder.Services.AddTransient<IUserService, UserService>();
@@ -25,12 +30,12 @@ builder.Services.AddTransient<IOrderServicies, OrderServicies>();
 
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
-builder.Services.AddDbContext<ShopContext>(o => o.UseSqlServer("Data Source=srv2\\pupils;Initial Catalog=8917_shop;Integrated Security=True;Trust Server Certificate=True"));
+builder.Services.AddDbContext<ShopContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("ShopContext")));
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

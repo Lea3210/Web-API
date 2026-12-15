@@ -1,24 +1,20 @@
-﻿using Microsoft.EntityFrameworkCore;
 using Repositories;
 using Repositories.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Servicies
 {
     public class CategoriesServicies : ICategoriesServicies
     {
-        ICateroriesRepository cateroriesRepository;
+        private readonly ICateroriesRepository categoriesRepository;
 
-        public CategoriesServicies(ICateroriesRepository cateroriesRepository)
+        public CategoriesServicies(ICateroriesRepository categoriesRepository)
         {
-            this.cateroriesRepository = cateroriesRepository;
+            this.categoriesRepository = categoriesRepository;
         }
 
-        public async Task<IEnumerable<Category>> GetCategory()
+        public async Task<IEnumerable<Category>> GetCategories()
         {
-            return await cateroriesRepository.GetCategory();
+            return await categoriesRepository.GetCategories();
         }
     }
 }

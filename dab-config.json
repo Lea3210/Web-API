@@ -1,0 +1,299 @@
+{
+  "$schema": "https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json",
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "@env('DAB_CONNECTION_STRING')"
+  },
+  "runtime": {
+    "rest": {
+      "enabled": true,
+      "path": "/api",
+      "request-body-strict": false
+    },
+    "graphql": {
+      "enabled": true,
+      "path": "/graphql",
+      "allow-introspection": true
+    },
+    "mcp": {
+      "enabled": true,
+      "path": "/mcp",
+      "dml-tools": {
+        "describe-entities": true,
+        "create-record": false,
+        "read-records": true,
+        "update-record": false,
+        "delete-record": false,
+        "execute-entity": false,
+        "aggregate-records": true
+      }
+    },
+    "host": {
+      "cors": {
+        "origins": [],
+        "allow-credentials": false
+      },
+      "authentication": {
+        "provider": "Unauthenticated"
+      },
+      "mode": "development"
+    },
+    "health": {
+      "enabled": true,
+      "roles": []
+    }
+  },
+  "autoentities": {},
+  "entities": {
+    "Category": {
+      "description": "Product categories",
+      "source": {
+        "object": "dbo.Categories",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "id",
+          "description": "Category id",
+          "primary-key": true
+        },
+        {
+          "name": "name",
+          "description": "Category name",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Category",
+          "plural": "Categories"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "Product": {
+      "description": "Products in the shop, with price and category_id",
+      "source": {
+        "object": "dbo.Products",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "Product_id",
+          "description": "Product id",
+          "primary-key": true
+        },
+        {
+          "name": "Name",
+          "description": "Product name",
+          "primary-key": false
+        },
+        {
+          "name": "price",
+          "description": "Price",
+          "primary-key": false
+        },
+        {
+          "name": "category_id",
+          "description": "Category id (Category.id)",
+          "primary-key": false
+        },
+        {
+          "name": "image",
+          "description": "Image file name",
+          "primary-key": false
+        },
+        {
+          "name": "description",
+          "description": "Description",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Product",
+          "plural": "Products"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "Order": {
+      "description": "Orders: user_id, date and sum",
+      "source": {
+        "object": "dbo.[Order]",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "id",
+          "description": "Order id",
+          "primary-key": true
+        },
+        {
+          "name": "user_id",
+          "description": "User id (User.id)",
+          "primary-key": false
+        },
+        {
+          "name": "date",
+          "description": "Order date",
+          "primary-key": false
+        },
+        {
+          "name": "sum",
+          "description": "Total price of the order",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "Order",
+          "plural": "Orders"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "OrderItem": {
+      "description": "Order lines: order_id, product_id and quuantity",
+      "source": {
+        "object": "dbo.OrderItem",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "id",
+          "description": "Order line id",
+          "primary-key": true
+        },
+        {
+          "name": "order_id",
+          "description": "Order id (Order.id)",
+          "primary-key": false
+        },
+        {
+          "name": "product_id",
+          "description": "Product id (Product.Product_id)",
+          "primary-key": false
+        },
+        {
+          "name": "quuantity",
+          "description": "Quantity",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "OrderItem",
+          "plural": "OrderItems"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read"
+            }
+          ]
+        }
+      ]
+    },
+    "User": {
+      "description": "Shop users. The password column is not exposed.",
+      "source": {
+        "object": "dbo.Users",
+        "type": "table"
+      },
+      "fields": [
+        {
+          "name": "id",
+          "description": "User id",
+          "primary-key": true
+        },
+        {
+          "name": "firstName",
+          "description": "First name",
+          "primary-key": false
+        },
+        {
+          "name": "lastName",
+          "description": "Last name",
+          "primary-key": false
+        },
+        {
+          "name": "email",
+          "description": "Email",
+          "primary-key": false
+        }
+      ],
+      "graphql": {
+        "enabled": true,
+        "type": {
+          "singular": "User",
+          "plural": "Users"
+        }
+      },
+      "rest": {
+        "enabled": true
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            {
+              "action": "read",
+              "fields": {
+                "exclude": [
+                  "password"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

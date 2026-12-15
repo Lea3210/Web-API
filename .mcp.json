@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "shop-db": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "dab",
+        "start",
+        "--mcp-stdio", "role:anonymous",
+        "--config", "dab-config.json",
+        "--LogLevel", "error"
+      ],
+      "env": {
+        "DAB_CONNECTION_STRING": "Data Source=srv2\\pupils;Initial Catalog=8917_shop;Integrated Security=True;Trust Server Certificate=True"
+      }
+    }
+  }
+}

@@ -9,8 +9,7 @@ const email = document.querySelector("#email")
 
 
 email.value = user1.email;
-password.value = user1.password;
-name.value = user1.firstName;
+firstName.value = user1.firstName;
 lastName.value = user1.lastName;
 
 
@@ -21,9 +20,9 @@ const update = async () => {
     const password = document.querySelector("#password").value
     const email = document.querySelector("#email").value
 
+    // An empty password keeps the current one on the server.
     const updateUser = {
-
-        firstName: firstName || user1.firstName, lastName: lastName ||user1.lastName, password: password || user1.password,email: email|| user1.email
+        firstName: firstName || user1.firstName, lastName: lastName || user1.lastName, password, email: email || user1.email
     }
 
     try {
@@ -37,7 +36,8 @@ const update = async () => {
             throw new Error("error upate details");
 
         else {
-            sessionStorage.setItem("user",JSON.stringify(updateUser))
+            const updated = await response.json();
+            sessionStorage.setItem("user", JSON.stringify(updated))
             alert("your details upduserate")
         }
     }

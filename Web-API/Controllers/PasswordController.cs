@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Servicies;
-using Zxcvbn;
 
 namespace Web_API.Controllers
 {
@@ -8,46 +7,18 @@ namespace Web_API.Controllers
     [ApiController]
     public class PasswordController : ControllerBase
     {
-        // UserService service = new UserService();
+        private readonly IUserService userService;
 
-        IUserService serv;
-
-        public PasswordController(IUserService UserService)
+        public PasswordController(IUserService userService)
         {
-            serv = UserService;
-        }
-        // GET: api/<PasswordController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
+            this.userService = userService;
         }
 
-        // GET api/<PasswordController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
-
-        // POST api/<PasswordController>
+        // Returns the password strength score, from 0 (weak) to 4 (strong).
         [HttpPost]
-        public IActionResult Post([FromBody] string value)
+        public ActionResult<int> Post([FromBody] string password)
         {
-            return Ok(serv.CheckPassword(value));
-
-        }
-
-        // PUT api/<PasswordController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<PasswordController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
+            return Ok(userService.CheckPassword(password));
         }
     }
 }

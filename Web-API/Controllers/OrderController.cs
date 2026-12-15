@@ -1,11 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
 using DTOs;
 using Microsoft.AspNetCore.Mvc;
-using Repositories;
 using Repositories.Models;
 using Servicies;
-
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace Web_API.Controllers
 {
@@ -13,35 +10,37 @@ namespace Web_API.Controllers
     [ApiController]
     public class OrderController : ControllerBase
     {
-        IOrderServicies orderServicies;
-        IMapper mapper;
+        private readonly IOrderServicies orderService;
+        private readonly IMapper mapper;
 
-        public OrderController(IOrderServicies orderServicies, IMapper mapper)
+        public OrderController(IOrderServicies orderService, IMapper mapper)
         {
-            this.orderServicies = orderServicies;
+            this.orderService = orderService;
             this.mapper = mapper;
         }
 
-        // GET api/<OrderController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<OrderDTOGet>> Get(int id)
+        public async Task<ActionResult<OrderDTO>> Get(int id)
         {
-            var order= await orderServicies.GetOrderById(id);
-            var dtos = mapper.Map<Order, OrderDTOGet>(order);
-
-            return Ok(dtos);
+            Order order = await orderService.GetOrderById(id);
+            if (order == null)
+                return NotFound();
+            return Ok(mapper.Map<OrderDTO>(order));
         }
 
-        // POST api/<OrderController>
         [HttpPost]
-        public async Task<ActionResult<OrderDTOPost>> Post([FromBody] Order order)
+        public async Task<ActionResult<OrderDTO>> Post([FromBody] OrderPostDTO orderPost)
         {
-          
+            if (orderPost.Items == null || orderPost.Items.Count == 0)
+                return BadRequest("the order has no items");
+            if (orderPost.Items.Any(item => item.Quantity < 1))
+                return BadRequest("quantity must be 1 or more");
 
-            var _order = await orderServicies.AddOrder(order);
-            var dtos = mapper.Map<Order,OrderDTOPost>(_order);
-            return CreatedAtAction(nameof(Get), new { id = order.Id }, _order);
+            Order createdOrder = await orderService.AddOrder(mapper.Map<Order>(orderPost));
+            if (createdOrder == null)
+                return BadRequest("a product in the order does not exist");
+
+            return CreatedAtAction(nameof(Get), new { id = createdOrder.Id }, mapper.Map<OrderDTO>(createdOrder));
         }
-
     }
 }

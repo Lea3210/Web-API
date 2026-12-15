@@ -1,50 +1,50 @@
-﻿
+using Entities;
 using Microsoft.EntityFrameworkCore;
 using Repositories.Models;
-using System.Text.Json;
-
 
 namespace Repositories
 {
     public class UserRepository : IUserRepository
     {
-        ShopContext _context;
-
+        private readonly ShopContext context;
 
         public UserRepository(ShopContext context)
         {
-            _context = context;
+            this.context = context;
         }
 
-        // static string filePath = "M:\\API\\Web-API\\Repositories\\file.txt";
         public async Task<User> AddUser(User user)
         {
-            await _context.Users.AddAsync(user);
-            await _context.SaveChangesAsync();
+            await context.Users.AddAsync(user);
+            await context.SaveChangesAsync();
             return user;
-
         }
 
         public async Task<User> GetUserById(int id)
         {
-           return await _context.Users.FirstOrDefaultAsync(u =>  u.Id == id);
-            
+            return await context.Users.FirstOrDefaultAsync(user => user.Id == id);
         }
 
-
-        public async Task<User> LoginUser(Entities.LoginUser user1)
+        public async Task<User> LoginUser(LoginUser loginUser)
         {
-            return await _context.Users.FirstOrDefaultAsync(u => u.Email == user1.lemail && u.Password == user1.lpassword);
-           
+            return await context.Users.FirstOrDefaultAsync(user => user.Email == loginUser.lemail && user.Password == loginUser.lpassword);
         }
 
-
-
-        public async Task UpdateUserById(int id, User user1)
+        // Returns null when no user has this id. An empty password keeps the current one.
+        public async Task<User> UpdateUserById(int id, User user)
         {
-            _context.Users.Update(user1);
-            await _context.SaveChangesAsync();
-        }
+            User existingUser = await context.Users.FindAsync(id);
+            if (existingUser == null)
+                return null;
 
+            existingUser.FirstName = user.FirstName;
+            existingUser.LastName = user.LastName;
+            existingUser.Email = user.Email;
+            if (!string.IsNullOrWhiteSpace(user.Password))
+                existingUser.Password = user.Password;
+
+            await context.SaveChangesAsync();
+            return existingUser;
+        }
     }
 }

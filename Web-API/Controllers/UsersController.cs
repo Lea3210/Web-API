@@ -1,76 +1,72 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Servicies;
+using AutoMapper;
+using DTOs;
+using Entities;
+using Microsoft.AspNetCore.Mvc;
 using Repositories.Models;
-using System.Text.Json;
-using Web_API;
+using Servicies;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-
-namespace WebAPI.Controllers
+namespace Web_API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
     {
-        IUserService serv;
+        private readonly IUserService userService;
+        private readonly IMapper mapper;
 
-        public UsersController(IUserService UserService)
+        public UsersController(IUserService userService, IMapper mapper)
         {
-            serv = UserService;
+            this.userService = userService;
+            this.mapper = mapper;
         }
 
-
-        // UserService serv=new UserService();
-
-        // GET: api/<Users>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
-
-        // GET api/<Users>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<UserDTO>> Get(int id)
         {
-            return  Ok(serv.GetUserById(id));
+            User user = await userService.GetUserById(id);
+            if (user == null)
+                return NotFound();
+            return Ok(mapper.Map<UserDTO>(user));
         }
 
-       
-
-        // POST api/<Users>
         [HttpPost]
-        public async Task<ActionResult<User>> Post([FromBody] User user)
+        public async Task<ActionResult<UserDTO>> Post([FromBody] User user)
         {
-            var user_ = await serv.AddUser(user);
-            return CreatedAtAction(nameof(Get), new { id = user.Id },user_);
+            try
+            {
+                User createdUser = await userService.AddUser(user);
+                return CreatedAtAction(nameof(Get), new { id = createdUser.Id }, mapper.Map<UserDTO>(createdUser));
+            }
+            catch (WeakPasswordException exception)
+            {
+                return BadRequest(exception.Message);
+            }
         }
-
-
 
         [HttpPost("login")]
-        public async Task<ActionResult<User>> Login([FromBody] Entities.LoginUser loginUser)
+        public async Task<ActionResult<UserDTO>> Login([FromBody] LoginUser loginUser)
         {
-  
-            User user =await serv.LoginUser(loginUser);
-            if(user != null) 
-                return  Ok(user);
-            return NotFound();
- 
+            User user = await userService.LoginUser(loginUser);
+            if (user == null)
+                return NotFound();
+            return Ok(mapper.Map<UserDTO>(user));
         }
 
-
-        // PUT api/<UsersController>/5
+        // An empty password keeps the current one.
         [HttpPut("{id}")]
-        public async Task Put(int id, [FromBody] User user2)
+        public async Task<ActionResult<UserDTO>> Put(int id, [FromBody] User user)
         {
-          serv.UpdateUserById(id,user2);
-        }
-
-        // DELETE api/<Users>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
+            try
+            {
+                User updatedUser = await userService.UpdateUserById(id, user);
+                if (updatedUser == null)
+                    return NotFound();
+                return Ok(mapper.Map<UserDTO>(updatedUser));
+            }
+            catch (WeakPasswordException exception)
+            {
+                return BadRequest(exception.Message);
+            }
         }
     }
 }

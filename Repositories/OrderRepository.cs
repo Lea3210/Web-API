@@ -1,13 +1,11 @@
-﻿using Repositories.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
+using Repositories.Models;
 
 namespace Repositories
 {
     public class OrderRepository : IOrderRepository
     {
-        ShopContext context;
+        private readonly ShopContext context;
 
         public OrderRepository(ShopContext context)
         {
@@ -23,7 +21,10 @@ namespace Repositories
 
         public async Task<Order> GetOrderById(int id)
         {
-            return await context.Orders.FindAsync(id);
+            return await context.Orders
+                .Include(order => order.User)
+                .Include(order => order.OrderItems).ThenInclude(item => item.Product)
+                .FirstOrDefaultAsync(order => order.Id == id);
         }
     }
 }

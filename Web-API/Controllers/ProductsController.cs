@@ -1,11 +1,7 @@
-﻿using AutoMapper;
+using AutoMapper;
 using DTOs;
 using Microsoft.AspNetCore.Mvc;
-using Repositories;
-using Repositories.Models;
 using Servicies;
-
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace Web_API.Controllers
 {
@@ -13,37 +9,27 @@ namespace Web_API.Controllers
     [ApiController]
     public class ProductsController : ControllerBase
     {
-        IProductsServicies productsServicies;
-        IMapper mapper;
+        private const int DefaultPageSize = 10;
 
-        public ProductsController(IProductsServicies productsServicies, IMapper mapper)
+        private readonly IProductsServicies productsService;
+        private readonly IMapper mapper;
+
+        public ProductsController(IProductsServicies productsService, IMapper mapper)
         {
-            this.productsServicies = productsServicies;
+            this.productsService = productsService;
             this.mapper = mapper;
         }
 
-        // GET: api/<ProductsController>
+        // position is the page number (from 1), skip is the page size.
         [HttpGet]
-        public async Task<ActionResult<(List<ProductDTO> Items, int TotalCount)>> Get(int position, int skip, string? desc, int?[] categoryids, int minprice, int maxprice)
+        public async Task<ActionResult<PagedResultDTO<ProductDTO>>> Get(string? desc, [FromQuery] int?[] categoryids, int? minprice, int? maxprice, int position = 1, int skip = DefaultPageSize)
         {
-           ( List<Product> items,int totalcount) products = await productsServicies.GetProducts(position, skip, desc, categoryids, minprice, maxprice);
-            //var dtos = products.items.Select(product => new ProductDTO
-            //(product.Name,
-            //product.Price,
-            //product.Image,
-            //product.Description
+            if (position < 1 || skip < 1)
+                return BadRequest("position and skip must be 1 or more");
 
-            //)
-            //).ToList();
-            var dtos = mapper.Map<IEnumerable<Product>, IEnumerable<ProductDTO>>(products.items);
-
-            if (dtos == null)
-                return NotFound();
-            return Ok(dtos);
-
-            //return await productsServicies.GetProducts(position, skip, desc, categoryids, minprice, maxprice);
+            var (products, totalCount) = await productsService.GetProducts(position, skip, desc, categoryids, minprice, maxprice);
+            var productDtos = mapper.Map<IEnumerable<ProductDTO>>(products);
+            return Ok(new PagedResultDTO<ProductDTO>(productDtos, totalCount));
         }
-
-
     }
 }

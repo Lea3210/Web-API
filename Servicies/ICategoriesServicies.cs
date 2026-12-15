@@ -1,9 +1,9 @@
-﻿using Repositories.Models;
+using Repositories.Models;
 
 namespace Servicies
 {
     public interface ICategoriesServicies
     {
-        Task<IEnumerable<Category>> GetCategory();
+        Task<IEnumerable<Category>> GetCategories();
     }
 }
