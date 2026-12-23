@@ -29,6 +29,7 @@ namespace Web_API.Controllers
             return Ok(mapper.Map<UserDTO>(user));
         }
 
+        //The assignment asks controller actions to use DTOs (for example UserDto), not the entity User
         [HttpPost]
         public async Task<ActionResult<UserDTO>> Post([FromBody] User user)
         {
@@ -43,6 +44,7 @@ namespace Web_API.Controllers
             }
         }
 
+        //The assignment asks controller actions to use DTOs (for example LoginUserDto), not the plain model LoginUser
         [HttpPost("login")]
         public async Task<ActionResult<UserDTO>> Login([FromBody] LoginUser loginUser)
         {

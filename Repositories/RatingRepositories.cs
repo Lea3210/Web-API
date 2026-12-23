@@ -14,6 +14,7 @@ namespace Repositories
         private IConfiguration _configuration;
 
 
+        //A constructor must have the same name as its class (RatingRepositories): this is why the project doesn't build
         public RatingRepository(StoreDBContext context, IConfiguration configuration)
         {
             _context = context;
